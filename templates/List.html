@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Houses for Rent - DarnaAI</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #07090e;
+            --card-bg: rgba(17, 24, 39, 0.75);
+            --input-bg: rgba(31, 41, 61, 0.6);
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            --accent-purple: #a855f7;
+            --accent-blue: #6366f1;
+            --accent-gradient: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Purple Background Bubbles */
+        .bubble-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 18s ease-in-out infinite alternate;
+        }
+
+        .bubble-1 { width: 450px; height: 450px; background: #a855f7; top: -100px; left: -100px; }
+        .bubble-2 { width: 500px; height: 500px; background: #7c3aed; bottom: -150px; right: -100px; }
+        .bubble-3 { width: 350px; height: 350px; background: #c084fc; top: 40%; left: 70%; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 60px) scale(1.1); }
+            100% { transform: translate(-40px, 90px) scale(0.95); }
+        }
+
+        /* Navigation Bar */
+        nav {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 6%;
+            background: rgba(7, 9, 14, 0.6);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+
+        .brand-logo-box {
+            width: 44px;
+            height: 44px;
+            background: #101423;
+            border-radius: 12px;
+            border: 2px solid #8b5cf6;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #c084fc;
+            font-size: 20px;
+        }
+
+        .brand-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1;
+        }
+
+        .brand-title span { color: #6366f1; }
+
+        .brand-subtitle {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            color: #6366f1;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover { color: #c084fc; }
+
+        .nav-link.active {
+            color: #ffffff;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent-gradient);
+            border-radius: 2px;
+        }
+
+        /* Container Section */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 40px auto 80px;
+            padding: 0 24px;
+        }
+
+        .page-header {
+            margin-bottom: 36px;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .page-header h1 span {
+            background: linear-gradient(135deg, #c084fc 0%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-header p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        /* Properties Grid */
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 28px;
+        }
+
+        /* Property Card */
+        .property-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .property-card:hover {
+            border-color: rgba(168, 85, 247, 0.4);
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5),
+                        0 0 35px rgba(168, 85, 247, 0.18);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .property-type-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(168, 85, 247, 0.15);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 20px;
+            color: #c084fc;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .provider-badge {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .property-location {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .property-location i {
+            color: var(--accent-purple);
+            font-size: 18px;
+        }
+
+        .property-subtext {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        /* Property Features Grid */
+        .property-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            background: rgba(31, 41, 61, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 22px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .feature-item i {
+            color: #c084fc;
+            font-size: 15px;
+            width: 16px;
+            text-align: center;
+        }
+
+        .feature-item strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* Price Footer */
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .price-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .price-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .price-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .price-value span {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .btn-view {
+            padding: 10px 18px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
+        }
+
+        .btn-view:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(168, 85, 247, 0.5);
+        }
+
+        /* Empty State */
+        .no-properties {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            grid-column: 1 / -1;
+        }
+
+        .no-properties i {
+            font-size: 48px;
+            color: var(--accent-purple);
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Purple Background Bubbles -->
+    <div class="bubble-container">
+        <div class="bubble bubble-1"></div>
+        <div class="bubble bubble-2"></div>
+        <div class="bubble bubble-3"></div>
+    </div>
+
+    <!-- Navigation Bar -->
+       <nav>
+        <a href="/welcome" class="brand-header">
+            <div class="brand-logo-box">
+                <i class="fa-solid fa-house"></i>
+            </div>
+            <div class="brand-text-container">
+                <div class="brand-title">Darna<span>AI</span></div>
+                <div class="brand-subtitle">Real Estate Intelligence</div>
+            </div>
+        </a>
+
+        <div class="nav-links">
+
+
+            <a href="/add-property" class="nav-link"><i class="fa-solid fa-plus-circle"></i> Add Property</a>
+
+            <a href="/browse" class="nav-link"><i class="fa-solid fa-magnifying-glass"></i> Browse Houses for Rent</a>
+
+            <a href="/Predict" class="nav-link"><i class="fa-solid fa-wand-magic-sparkles"></i> Predict House Pricing</a>
+            
+            <a href="/dashboard" class="nav-link"><i class="fa-duotone fa-regular fa-user"></i> Personal Information</a>
+
+
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div class="page-header">
+            <h1>Browse <span>Houses for Rent</span></h1>
+            <p>Explore all available rental listings with detailed specs and real-time market pricing.</p>
+        </div>
+
+     
+
+        <div class="properties-grid">
+            {% if properties %}
+                {% for prop in properties %}
+                    <div class="property-card">
+                        <div>
+                            <!-- Card Header Badge -->
+                            <div class="card-top">
+                                <span class="property-type-tag">
+                                    <i class="fa-solid fa-building"></i> {{ prop.Name }}
+                                </span>
+                                <span class="provider-badge">Provider : {{ prop.name }}</span>
+                            </div>
+
+                            <!-- Location Info -->
+                            <div class="property-location">
+                                <i class="fa-solid fa-location-dot"></i> {{ prop.Neighbourhood }}
+                            </div>
+                            <div class="property-subtext">{{ prop.City }}, Tunisia</div>
+
+                            <!-- Property Specs Grid -->
+                            <div class="property-features">
+                                <div class="feature-item">
+                                    <i class="fa-solid fa-ruler-combined"></i>
+                                    <span><strong>{{ prop.Size }}</strong> m²</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fa-solid fa-border-all"></i>
+                                    <span><strong>{{ prop.Pieces }}</strong> Rooms</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fa-solid fa-bed"></i>
+                                    <span><strong>{{ prop.BedroomCount }}</strong> Bedrooms</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fa-solid fa-bath"></i>
+                                    <span><strong>{{ prop.BathroomCount }}</strong> Baths</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer Price -->
+                        <div class="card-footer">
+                            <div class="price-box">
+                                <span class="price-label">Rent Price</span>
+                                <span class="price-value">{{ "%.2f"|format(prop.Price) }} <span>TND / mo</span></span>
+                            </div>
+                           <a href="{{ url_for('request_rent') }}?property_id={{ prop.ID }}" class="btn-request"> <input type="button" class="btn-view" value="Send Request"> </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-properties">
+                    <i class="fa-solid fa-house-circle-xmark"></i>
+                    <h3>No rental properties found</h3>
+                    <p>Check back later or try adjusting your search parameters.</p>
+                </div>
+            {% endif %}
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

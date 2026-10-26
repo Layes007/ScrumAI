@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - DarnaAI</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #07090e;
+            --card-bg: rgba(17, 24, 39, 0.75);
+            --input-bg: rgba(31, 41, 61, 0.6);
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            --accent-purple: #a855f7;
+            --accent-blue: #6366f1;
+            --accent-gradient: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Purple Background Bubbles */
+        .bubble-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 18s ease-in-out infinite alternate;
+        }
+
+        .bubble-1 { width: 450px; height: 450px; background: #a855f7; top: -100px; left: -100px; }
+        .bubble-2 { width: 500px; height: 500px; background: #7c3aed; bottom: -150px; right: -100px; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 60px) scale(1.1); }
+            100% { transform: translate(-40px, 90px) scale(0.95); }
+        }
+
+        /* Navigation Bar */
+        nav {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 6%;
+            background: rgba(7, 9, 14, 0.6);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+
+        .brand-logo-box {
+            width: 44px;
+            height: 44px;
+            background: #101423;
+            border-radius: 12px;
+            border: 2px solid #8b5cf6;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #c084fc;
+            font-size: 20px;
+        }
+
+        .brand-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1;
+        }
+
+        .brand-title span { color: #6366f1; }
+
+        .brand-subtitle {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            color: #6366f1;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .nav-link:hover { color: #ffffff; }
+
+        .btn-logout {
+            padding: 10px 20px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            color: #f87171;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.25);
+            color: #ffffff;
+        }
+
+        /* Container */
+        .dashboard-container {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+
+        .profile-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 38px 32px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6),
+                        0 0 50px rgba(168, 85, 247, 0.15);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .profile-avatar {
+            width: 64px;
+            height: 64px;
+            background: var(--accent-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: #ffffff;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+        }
+
+        .profile-title h2 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .profile-title p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Info Item Groups */
+        .info-group {
+            margin-bottom: 20px;
+        }
+
+        .info-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #c084fc;
+            margin-bottom: 8px;
+        }
+
+        .info-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 15px;
+            color: #ffffff;
+        }
+
+        .info-box i.icon-prefix {
+            margin-right: 14px;
+            color: var(--text-muted);
+            width: 18px;
+            text-align: center;
+        }
+
+        .info-box span.value {
+            flex-grow: 1;
+            font-weight: 500;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 16px;
+            transition: color 0.2s ease;
+        }
+
+        .toggle-btn:hover {
+            color: #c084fc;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Purple Background Bubbles -->
+    <div class="bubble-container">
+        <div class="bubble bubble-1"></div>
+        <div class="bubble bubble-2"></div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+        <nav>
+        <a href="/welcome" class="brand-header">
+            <div class="brand-logo-box">
+                <i class="fa-solid fa-house"></i>
+            </div>
+            <div class="brand-text-container">
+                <div class="brand-title">Darna<span>AI</span></div>
+                <div class="brand-subtitle">Real Estate Intelligence</div>
+            </div>
+        </a>
+
+        <div class="nav-links">
+
+
+            <a href="/add-property" class="nav-link"><i class="fa-solid fa-plus-circle"></i> Add Property</a>
+
+            <a href="/browse" class="nav-link"><i class="fa-solid fa-magnifying-glass"></i> Browse Houses for Rent</a>
+
+            <a href="/Predict" class="nav-link"><i class="fa-solid fa-wand-magic-sparkles"></i> Predict House Pricing</a>
+            
+            <a href="/dashboard" class="nav-link"><i class="fa-duotone fa-regular fa-user"></i> Personal Information</a>
+
+
+        </div>
+    </nav>
+
+    <!-- User Dashboard Card -->
+    <div class="dashboard-container">
+        <div class="profile-card">
+            
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <i class="fa-regular fa-user"></i>
+                </div>
+                <div class="profile-title">
+                    <h2>{{ user.name }}</h2>
+                    <p>Account Overview & Personal Information</p>
+                </div>
+            </div>
+
+            <!-- User ID -->
+            <div class="info-group">
+                <label>User ID</label>
+                <div class="info-box">
+                    <i class="fa-solid fa-hashtag icon-prefix"></i>
+                    <span class="value">{{ session['user_id'] }}</span>
+                </div>
+            </div>
+
+            <!-- Full Name -->
+            <div class="info-group">
+                <label>Full Name</label>
+                <div class="info-box">
+                    <i class="fa-regular fa-id-card icon-prefix"></i>
+                    <span class="value">{{ user.name }}</span>
+                </div>
+            </div>
+
+            <!-- Email Address -->
+            <div class="info-group">
+                <label>Email Address</label>
+                <div class="info-box">
+                    <i class="fa-regular fa-envelope icon-prefix"></i>
+                    <span class="value">{{ user.mail }}</span>
+                </div>
+            </div>
+
+            <!-- Password with Toggle -->
+            <div class="info-group">
+                <label>Password</label>
+                <div class="info-box">
+                    <i class="fa-solid fa-lock icon-prefix"></i>
+                    <span class="value" id="passwordText">••••••••••••</span>
+                    <button type="button" class="toggle-btn" onclick="togglePassword()">
+                        <i class="fa-solid fa-eye" id="toggleIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Store actual password safely in JS variable for client-side toggle
+        const realPassword = "{{ user.password }}";
+        let isRevealed = false;
+
+        function togglePassword() {
+            const passwordText = document.getElementById("passwordText");
+            const toggleIcon = document.getElementById("toggleIcon");
+
+            if (isRevealed) {
+                passwordText.textContent = "••••••••••••";
+                toggleIcon.className = "fa-solid fa-eye";
+                isRevealed = false;
+            } else {
+                passwordText.textContent = realPassword;
+                toggleIcon.className = "fa-solid fa-eye-slash";
+                isRevealed = true;
+            }
+        }
+    </script>
+</body>
+</html>

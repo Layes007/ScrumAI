@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Property - DarnaAI</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #07090e;
+            --card-bg: rgba(17, 24, 39, 0.75);
+            --input-bg: rgba(31, 41, 61, 0.6);
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            --accent-purple: #a855f7;
+            --accent-blue: #6366f1;
+            --accent-gradient: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Background Bubbles */
+        .bubble-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 18s ease-in-out infinite alternate;
+        }
+
+        .bubble-1 { width: 450px; height: 450px; background: #a855f7; top: -100px; left: -100px; }
+        .bubble-2 { width: 500px; height: 500px; background: #7c3aed; bottom: -150px; right: -100px; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 60px) scale(1.1); }
+            100% { transform: translate(-40px, 90px) scale(0.95); }
+        }
+
+        /* Navigation Bar */
+        nav {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 6%;
+            background: rgba(7, 9, 14, 0.6);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+
+        .brand-logo-box {
+            width: 44px;
+            height: 44px;
+            background: #101423;
+            border-radius: 12px;
+            border: 2px solid #8b5cf6;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #c084fc;
+            font-size: 20px;
+        }
+
+        .brand-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1;
+        }
+
+        .brand-title span { color: #6366f1; }
+
+        .brand-subtitle {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            color: #6366f1;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .nav-link:hover { color: #ffffff; }
+
+        /* Form Container */
+        .form-container {
+            position: relative;
+            z-index: 1;
+            max-width: 650px;
+            margin: 50px auto 80px;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6),
+                        0 0 50px rgba(168, 85, 247, 0.15);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .card-header h2 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .card-header h2 span {
+            background: linear-gradient(135deg, #c084fc 0%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Form Layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 13px 16px 13px 44px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+            background-color: rgba(31, 41, 61, 0.85);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(168, 85, 247, 0.35);
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(168, 85, 247, 0.5);
+        }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Purple Background Bubbles -->
+    <div class="bubble-container">
+        <div class="bubble bubble-1"></div>
+        <div class="bubble bubble-2"></div>
+    </div>
+
+    <!-- Navigation Bar -->
+       <nav>
+        <a href="/welcome" class="brand-header">
+            <div class="brand-logo-box">
+                <i class="fa-solid fa-house"></i>
+            </div>
+            <div class="brand-text-container">
+                <div class="brand-title">Darna<span>AI</span></div>
+                <div class="brand-subtitle">Real Estate Intelligence</div>
+            </div>
+        </a>
+
+        <div class="nav-links">
+
+
+            <a href="/add-property" class="nav-link"><i class="fa-solid fa-plus-circle"></i> Add Property</a>
+
+            <a href="/browse" class="nav-link"><i class="fa-solid fa-magnifying-glass"></i> Browse Houses for Rent</a>
+
+            <a href="/Predict" class="nav-link"><i class="fa-solid fa-wand-magic-sparkles"></i> Predict House Pricing</a>
+            
+            <a href="/dashboard" class="nav-link"><i class="fa-duotone fa-regular fa-user"></i> Personal Information</a>
+
+
+        </div>
+    </nav>
+
+    <!-- Form Container Card -->
+    <div class="form-container">
+        <div class="card">
+            <div class="card-header">
+                <h2>Add New <span>Property Listing</span></h2>
+                <p>Fill in the details below to list your property for rent.</p>
+            </div>
+
+            <form method="POST">
+                <div class="form-grid">
+                    
+                    <!-- Property Name / Type -->
+                    <div class="form-group full-width">
+                        <label for="name">Property Name / Type</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-building"></i>
+                            <input type="text" id="name" name="name" placeholder="Property Name" required>
+                        </div>
+                    </div>
+
+                    <!-- City -->
+                    <div class="form-group">
+                        <label for="city">City</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-city"></i>
+                            <input type="text" id="city" name="city" placeholder="City" required>
+                        </div>
+                    </div>
+
+                    <!-- Neighbourhood -->
+                    <div class="form-group">
+                        <label for="neighbourhood">Neighbourhood</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <input type="text" id="neighbourhood" name="neighbourhood" placeholder="Neighbourhood">
+                        </div>
+                    </div>
+
+                    <!-- Size (m²) -->
+                    <div class="form-group">
+                        <label for="size">Size (m²)</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-ruler-combined"></i>
+                            <input type="number" step="0.01" id="size" name="size" placeholder="Size (m²)">
+                        </div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="pieces">Total Pieces (Rooms)</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-border-all"></i>
+                            <input type="number" id="pieces" name="pieces" placeholder="Total Pieces (Rooms)">
+                        </div>
+                    </div>
+
+                    <!-- Bedroom Count -->
+                    <div class="form-group">
+                        <label for="bedroom_count">Bedrooms</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-bed"></i>
+                            <input type="number" id="bedroom_count" name="bedroom_count" placeholder="Bedrooms">
+                        </div>
+                    </div>
+
+                    <!-- Bathroom Count -->
+                    <div class="form-group">
+                        <label for="bathroom_count">Bathrooms</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-bath"></i>
+                            <input type="number" id="bathroom_count" name="bathroom_count" placeholder="Bathrooms">
+                        </div>
+                    </div>
+
+                    <!-- Price (TND / mo) -->
+                    <div class="form-group full-width">
+                        <label for="price">Rent Price (TND / month)</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-money-bill-wave"></i>
+                            <input type="number" step="0.01" id="price" name="price" placeholder="Rent Price (TND / month)" required>
+                        </div>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fa-solid fa-circle-plus"></i> Publish Listing
+                </button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - DarnaAI</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #07090e;
+            --card-bg: rgba(17, 24, 39, 0.75);
+            --input-bg: rgba(31, 41, 61, 0.6);
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            --accent-purple: #a855f7;
+            --accent-blue: #6366f1;
+            --accent-gradient: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            --error-bg: rgba(239, 68, 68, 0.15);
+            --error-text: #f87171;
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Floating Background Bubbles (Purples only) */
+        .bubble-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.3;
+            animation: float 18s ease-in-out infinite alternate;
+        }
+
+        .bubble-1 {
+            width: 350px;
+            height: 350px;
+            background: #a855f7; /* Bright Purple */
+            top: -60px;
+            left: -60px;
+            animation-duration: 16s;
+        }
+
+        .bubble-2 {
+            width: 400px;
+            height: 400px;
+            background: #7c3aed; /* Deep Purple */
+            bottom: -80px;
+            right: -80px;
+            animation-duration: 22s;
+            animation-delay: -5s;
+        }
+
+        .bubble-3 {
+            width: 280px;
+            height: 280px;
+            background: #c084fc; /* Light Purple */
+            top: 35%;
+            left: 60%;
+            animation-duration: 19s;
+            animation-delay: -8s;
+        }
+
+        .bubble-4 {
+            width: 240px;
+            height: 240px;
+            background: #6d28d9; /* Rich Violet */
+            bottom: 15%;
+            left: 12%;
+            animation-duration: 21s;
+            animation-delay: -4s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+            50% {
+                transform: translate(40px, 50px) scale(1.1);
+            }
+            100% {
+                transform: translate(-30px, 80px) scale(0.95);
+            }
+        }
+
+        /* Glassmorphism Card with Entry Animation */
+        .login-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 38px 36px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6),
+                        0 0 50px rgba(168, 85, 247, 0.15);
+            animation: cardAppear 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            margin: 20px 0;
+        }
+
+        @keyframes cardAppear {
+            0% {
+                opacity: 0;
+                transform: translateY(30px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Branding Header */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .brand-logo-box {
+            width: 58px;
+            height: 58px;
+            background: #101423;
+            border-radius: 16px;
+            border: 2px solid #8b5cf6;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #c084fc;
+            font-size: 26px;
+            flex-shrink: 0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .login-container:hover .brand-logo-box {
+            transform: scale(1.05) rotate(-2deg);
+            box-shadow: 0 0 28px rgba(139, 92, 246, 0.7);
+        }
+
+        .brand-text-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-title {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1;
+            color: #ffffff;
+        }
+
+        .brand-title span {
+            color: #6366f1;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #6366f1;
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        /* Form Title */
+        .form-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            text-align: center;
+            letter-spacing: -0.2px;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            transition: color 0.2s ease;
+        }
+
+        .form-group:focus-within label {
+            color: #c084fc;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 15px;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px 12px 46px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(156, 163, 175, 0.4);
+        }
+
+        .form-group input:focus {
+            background-color: rgba(31, 41, 61, 0.85);
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.22);
+        }
+
+        .form-group:focus-within .input-wrapper i {
+            color: var(--accent-purple);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* Animated Submit Button */
+        .btn-submit {
+            position: relative;
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            background-size: 200% 200%;
+            border: none;
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            margin-top: 6px;
+            box-shadow: 0 8px 20px rgba(168, 85, 247, 0.35);
+        }
+
+        .btn-submit:hover {
+            background-position: right center;
+            box-shadow: 0 12px 28px rgba(168, 85, 247, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0) scale(0.98);
+            box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+        }
+
+        /* Footer Link */
+        .auth-footer {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .auth-footer a {
+            color: #c084fc;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .auth-footer a:hover {
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(192, 132, 252, 0.6);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animated Floating Background Bubbles (Purples only) -->
+    <div class="bubble-container">
+        <div class="bubble bubble-1"></div>
+        <div class="bubble bubble-2"></div>
+        <div class="bubble bubble-3"></div>
+        <div class="bubble bubble-4"></div>
+    </div>
+
+    <div class="login-container">
+        <!-- DarnaAI Brand Header -->
+        <div class="brand-header">
+            <div class="brand-logo-box">
+                <i class="fa-solid fa-house"></i>
+            </div>
+            <div class="brand-text-container">
+                <div class="brand-title">Darna<span>AI</span></div>
+                <div class="brand-subtitle">Real Estate Intelligence</div>
+            </div>
+        </div>
+
+        <h2 class="form-title">Create Account</h2>
+    
+        <form method="POST">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <div class="input-wrapper">
+                    <i class="fa-regular fa-user"></i>
+                    <input type="text" id="name" name="name" placeholder="Name" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="number">Phone Number</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-phone"></i>
+                    <input type="tel" id="number" name="number" placeholder="Phone Number" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="mail">Email Address</label>
+                <div class="input-wrapper">
+                    <i class="fa-regular fa-envelope"></i>
+                    <input type="email" id="mail" name="mail" placeholder="Email Address" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="password" name="password" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Sign Up</button>
+        </form>
+    
+        <p class="auth-footer">
+            Already have an account? <a href="/login">Login</a>
+        </p>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real Estate Price Predictor - DarnaAI</title>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts (Inter) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #07090e;
+      --card-bg: rgba(17, 24, 39, 0.75);
+      --input-bg: rgba(31, 41, 61, 0.6);
+      --text-main: #ffffff;
+      --text-muted: #9ca3af;
+      --accent-purple: #a855f7;
+      --accent-blue: #6366f1;
+      --accent-gradient: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+      --error-bg: rgba(239, 68, 68, 0.15);
+      --error-text: #f87171;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --neon-cyan: #06b6d4;
+      --neon-green: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Purple Background Bubbles */
+    .bubble-container {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.3;
+      animation: float 18s ease-in-out infinite alternate;
+    }
+
+    .bubble-1 { width: 450px; height: 450px; background: #a855f7; top: -100px; left: -100px; }
+    .bubble-2 { width: 500px; height: 500px; background: #7c3aed; bottom: -150px; right: -100px; }
+    .bubble-3 { width: 350px; height: 350px; background: #c084fc; top: 40%; left: 70%; }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(50px, 60px) scale(1.1); }
+      100% { transform: translate(-40px, 90px) scale(0.95); }
+    }
+
+    /* Navigation Bar */
+    nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 6%;
+      background: rgba(7, 9, 14, 0.6);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+    }
+
+    .brand-logo-box {
+      width: 44px;
+      height: 44px;
+      background: #101423;
+      border-radius: 12px;
+      border: 2px solid #8b5cf6;
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #c084fc;
+      font-size: 20px;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .brand-title span { color: #6366f1; }
+
+    .brand-subtitle {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #6366f1;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover { color: #c084fc; }
+
+    .nav-link.active {
+      color: #ffffff;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--accent-gradient);
+      border-radius: 2px;
+    }
+
+    /* Main Container Card */
+    .main-container {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 40px auto 80px;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      width: 100%;
+      padding: 38px 36px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6),
+                  0 0 50px rgba(168, 85, 247, 0.15);
+    }
+
+    .card-header {
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    .card-header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .card-header h1 span {
+      background: linear-gradient(135deg, #c084fc 0%, #6366f1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .card-header p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background-color: var(--input-bg);
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    option {
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+      background-color: rgba(31, 41, 61, 0.85);
+    }
+
+    .btn-submit {
+      margin-top: 6px;
+      grid-column: span 2;
+      background: var(--accent-gradient);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(168, 85, 247, 0.35);
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(168, 85, 247, 0.5);
+    }
+
+    .btn-submit2 {
+      margin-top: 12px;
+      width: 100%;
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-submit2:hover {
+      background: rgba(6, 182, 212, 0.25);
+      color: #fff;
+      border-color: var(--neon-cyan);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .result-container {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .metric-card {
+      background: rgba(30, 41, 59, 0.4);
+      border: 1px solid var(--border-color);
+      padding: 16px;
+      border-radius: 14px;
+    }
+
+    .result-label {
+      font-size: 11px;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .result-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    /* Size & Deal Comparison Table Styles */
+    .deal-section {
+      margin-top: 28px;
+      text-align: left;
+    }
+
+    .deal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .deal-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .deal-table-wrapper {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-base {
+      background: rgba(168, 85, 247, 0.15);
+    }
+
+    .tag-user {
+      color: #c084fc;
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .badge-deal {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--neon-green);
+      border: 1px solid var(--neon-green);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-block;
+    }
+
+    .card-footer {
+      margin-top: 24px;
+    }
+
+    @media (max-width: 480px) {
+      nav { flex-direction: column; gap: 18px; }
+      .form-grid, .result-grid { grid-template-columns: 1fr; }
+      .form-group.full-width, .btn-submit { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Purple Background Bubbles -->
+  <div class="bubble-container">
+    <div class="bubble bubble-1"></div>
+    <div class="bubble bubble-2"></div>
+    <div class="bubble bubble-3"></div>
+  </div>
+
+  <!-- Navigation Bar -->
+      <nav>
+        <a href="/welcome" class="brand-header">
+            <div class="brand-logo-box">
+                <i class="fa-solid fa-house"></i>
+            </div>
+            <div class="brand-text-container">
+                <div class="brand-title">Darna<span>AI</span></div>
+                <div class="brand-subtitle">Real Estate Intelligence</div>
+            </div>
+        </a>
+
+        <div class="nav-links">
+
+
+            <a href="/add-property" class="nav-link"><i class="fa-solid fa-plus-circle"></i> Add Property</a>
+
+            <a href="/browse" class="nav-link"><i class="fa-solid fa-magnifying-glass"></i> Browse Houses for Rent</a>
+
+            <a href="/Predict" class="nav-link"><i class="fa-solid fa-wand-magic-sparkles"></i> Predict House Pricing</a>
+            
+            <a href="/dashboard" class="nav-link"><i class="fa-duotone fa-regular fa-user"></i> Personal Information</a>
+
+
+        </div>
+    </nav>
+
+  <div class="main-container">
+    <div class="card">
+      <div class="card-header">
+        <h1>Property Valuation <span>Predictor</span></h1>
+        <p>Enter property specs to estimate market price & size efficiency</p>
+      </div>
+
+      <form id="prediction-form" action="/Predict" method="POST">
+        <div class="form-grid">
+          
+          <div class="form-group">
+            <label for="city">City</label>
+            <select name="city" id="city" onchange="updateNeighborhoods()" required>
+              <option value="">Select a city</option>
+              {% for c in ["Tunis", "Hammamet", "Ariana", "Sousse", "Raoued", "Le Bardo", "Ben Arous"] %}
+                <option value="{{ c }}" {% if city == c %}selected{% endif %}>{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="neighborhood">Neighborhood</label>
+            <select name="neighborhood" id="neighborhood" required>
+              <option value="">Select a neighborhood</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="size">Size (m²)</label>
+            <input type="number" name="size" id="size" placeholder="e.g. 120" min="0" value="{{ size if size else '' }}" required>
+          </div>
+
+          <div class="form-group">
+            <label for="pieces">Total Rooms</label>
+            <input type="number" name="pieces" id="pieces" placeholder="e.g. 3" min="0" value="{{ pieces if pieces else '' }}" required>
+          </div>
+
+          <div class="form-group">
+            <label for="bedrooms">Bedrooms</label>
+            <input type="number" name="bedrooms" id="bedrooms" placeholder="e.g. 2" min="0" value="{{ bedrooms if bedrooms else '' }}">
+          </div>
+
+          <div class="form-group">
+            <label for="bathrooms">Bathrooms</label>
+            <input type="number" name="bathrooms" id="bathrooms" placeholder="e.g. 1" min="0" value="{{ bathrooms if bathrooms else '' }}">
+          </div>
+
+          <button type="submit" class="btn-submit">Estimate Price</button>
+
+        </div>
+      </form>
+
+      <form action="/compare" method="GET">
+        <button type="submit" class="btn-submit2"><i class="fa-solid fa-chart-pie"></i> Compare Neighborhoods</button>
+      </form>
+
+      <div class="result-container">
+        <div class="result-grid">
+          <div class="metric-card">
+            <div class="result-label">Estimated Value</div>
+            <div class="result-value" id="predicted-price">{% if x %}
+          {{ (x * 0.90)|round(0)|int }} - {{ (x * 1.10)|round(0)|int }} TND
+        {% else %}
+          0 TND
+        {% endif %}</div>
+          </div>
+          <div class="metric-card">
+            <div class="result-label">Price / m²</div>
+            <div class="result-value" id="predicted-price-per-m2">{% if p %}
+          {{ (p * 0.90)|round(1) }} - {{ (p * 1.10)|round(1) }} TND/m²
+        {% else %}
+          0 TND/m²
+        {% endif %}</div>
+          </div>
+        </div>
+      </div>
+
+      {% if variations %}
+      <!-- Size & Value Sensitivity Table -->
+      <div class="deal-section">
+        <div class="deal-title">Size Sensitivity & Deal Optimization</div>
+        <div class="deal-subtitle">Comparing price variations for small size adjustments (±5 m² / ±10 m²):</div>
+
+        <div class="deal-table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Size</th>
+                <th>Predicted Price</th>
+                <th>Rate (TND/m²)</th>
+                <th>Value Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in variations %}
+              <tr class="{% if item.is_base %}row-base{% endif %}">
+                <td>
+                  <strong>{{ item.size }} m²</strong>
+                  {% if item.is_base %}<span class="tag-user">(Your Entry)</span>{% endif %}
+                </td>
+                <td>{{ item.predicted_price }} TND</td>
+                <td><strong>{{ item.price_per_m2 }} TND/m²</strong></td>
+                <td>
+                  {% if item.size == best_deal_size %}
+                    <span class="badge-deal">BEST TND/m² DEAL</span>
+                  {% else %}
+                    <span style="color: var(--text-muted);">Standard</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="card-footer">
+        <form action="/Performance" method="GET">
+          <button type="submit" class="btn-secondary"><i class="fa-solid fa-gauge-high"></i> View Model Performance</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const neighborhoodData = {
+      "Tunis": [
+        "Les Berges Du Lac 1", "Les Berges Du Lac 2", "El Aouina", "El Manar 1",
+        "El Manar 2", "El Manar 3", "Mutuelle Ville", "Centre Urbain Nord",
+        "El Menzah 1", "El Menzah 4", "El Menzah 5", "El Menzah 6",
+        "El Menzah 7", "El Menzah 8", "El Menzah 9", "La Fayette",
+        "Montplaisir", "Cité El Khadra", "Tunis Ville", "El Omrane",
+        "El Omrane Supérieur", "Sidi Hassine", "El Ouardia", "Medina"
+      ],
+      "Hammamet": [
+        "Hammamet", "Hammamet Nord", "Hammamet Sud", "Yasmine Hammamet", "Corniche"
+      ],
+      "Ariana": [
+        "Ariana Centre", "Ariana Essoghra", "Cité Ennasr 1", "Cité Ennasr 2",
+        "Cité el Ghazela", "Technopole El Ghazela", "Riadh al Andalous",
+        "Les Jardins d'El Menzah 1", "Les Jardins d'El Menzah 2"
+      ],
+      "Sousse": [
+        "Sahloul", "Khezama Est", "Khezama Ouest", "Bouhssina", "Riadh"
+      ],
+      "Raoued": [
+        "Raoued Centre", "Borj Touil"
+      ],
+      "Le Bardo": [
+        "Le Bardo"
+      ],
+      "Ben Arous": [
+        "Ben Arous"
+      ]
+    };
+
+    function updateNeighborhoods() {
+      const citySelect = document.getElementById("city");
+      const neighborhoodSelect = document.getElementById("neighborhood");
+      const selectedCity = citySelect.value;
+      const selectedNeighborhood = "{{ neighborhood if neighborhood else '' }}";
+
+      neighborhoodSelect.innerHTML = '<option value="">Select a neighborhood</option>';
+
+      if (selectedCity && neighborhoodData[selectedCity]) {
+        neighborhoodData[selectedCity].forEach(neighborhood => {
+          const option = document.createElement("option");
+          option.value = neighborhood;
+          option.textContent = neighborhood;
+          if (neighborhood === selectedNeighborhood) {
+            option.selected = true;
+          }
+          neighborhoodSelect.appendChild(option);
+        });
+      }
+    }
+
+    // Auto-populate neighborhoods on page load if a city was previously submitted
+    window.addEventListener('DOMContentLoaded', () => {
+      updateNeighborhoods();
+    });
+  </script>
+</body>
+</html>
