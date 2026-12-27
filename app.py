@@ -1,7 +1,8 @@
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, jsonify, render_template, request, redirect, url_for, session
 import mysql.connector
-from Model import predict, get_model_evaluation
+from Model import explain_prediction, predict, get_model_evaluation
 from Compare import compare_neighborhoods
+from Visualization import generate_real_estate_dashboard
 
 app = Flask(__name__)
 app.secret_key = 'your_secret_key'  # Needed for session tracking
@@ -17,6 +18,7 @@ def get_db():
 
 #========================== AUTHENTICATION ROUTES ==============================================#
 
+@app.route('/', methods=['GET', 'POST'])
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -40,13 +42,92 @@ def login():
             session['role'] = user_role 
             
             if user_role == "admin":
-                return redirect(url_for('dashboard'))
+                return redirect(url_for('admin_dashboard'))  # Redirect to admin dashboard if role is admin
             else:
                 return redirect(url_for('home'))
                 
         error = "Invalid email or password. Please try again."
             
     return render_template('login.html', error=error)
+
+
+
+@app.route('/admin-dashboard')
+def admin_dashboard():
+    return render_template('AdminDashboard.html')
+
+
+
+
+@app.route('/manage-request',methods=['GET', 'POST'])
+@app.route('/manage-request')
+def manage_requests():
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+    
+    query = """
+        SELECT 
+            r.ID AS request_id, 
+            u.ID AS user_id, 
+            p.ID AS property_id, 
+            u.name AS user_name, 
+            u.mail AS user_email, 
+            u.number AS user_phone, 
+            p.Name AS property_name, 
+            p.City AS property_city, 
+            p.Neighbourhood AS property_neighbourhood, 
+            p.Price AS property_price, 
+            r.rent_start, 
+            r.rent_end 
+        FROM request r 
+        JOIN users u ON r.ID_User = u.ID 
+        JOIN properties p ON r.ID_Property = p.ID;
+    """
+    
+    cursor.execute(query)
+    requests_list = cursor.fetchall()  # Store rows in a variable
+    cursor.close()  # Always close cursor after fetching
+    
+    return render_template('ManageRequests.html', requests=requests_list)
+
+
+
+
+@app.route('/delete-request', methods=['POST'])
+def delete_request():
+    req_id = request.form.get('request_id')
+    prop_id = request.form.get('property_id')
+    
+    if not req_id or not prop_id:
+        # Optional: handle missing IDs
+        return redirect(url_for('manage_requests'))
+
+    db = get_db()
+    cursor = db.cursor()
+    
+    try:
+        # 1. Delete the request from the requests table
+        cursor.execute("DELETE FROM request WHERE ID = %s", (req_id,))
+        
+        # 2. Update the property status back to "Available" (matching your property table schema default/values)
+        cursor.execute("UPDATE properties SET Status = 'Available' WHERE ID = %s", (prop_id,))
+        
+        # Commit the transaction to save changes
+        db.commit()
+    except Exception as e:
+        db.rollback()  # Rollback if anything goes wrong
+        print(f"Error handling request closure: {e}")
+    finally:
+        cursor.close()
+        
+    return redirect(url_for('manage_requests'))
+
+
+
+
+
+
+
 
 
 @app.route('/signup', methods=['GET', 'POST'])
@@ -78,7 +159,6 @@ def logout():
     session.clear()  # Clear all session data securely
     return redirect(url_for('login'))
 
-
 @app.route('/dashboard')
 def dashboard():
     # Verify authentication
@@ -87,17 +167,32 @@ def dashboard():
         
     db = get_db()
     cursor = db.cursor(dictionary=True)
+    
+    # 1. Fetch user information
     cursor.execute("SELECT ID, name, mail, number, password FROM users WHERE ID = %s", (session['user_id'],))
     user_info = cursor.fetchone()
-    cursor.close()
-    db.close()
 
     if not user_info:
+        cursor.close()
+        db.close()
         session.clear()
         return redirect(url_for('login'))
         
-    return render_template('dashboard.html', user=user_info)
+    # 2. Fetch user's favourite properties using ID_Provider for the join
+    cursor.execute("""
+        SELECT p.*, u.name as provider_name 
+        FROM favourites f
+        JOIN properties p ON f.id_property = p.ID
+        LEFT JOIN users u ON p.ID_Provider = u.ID
+        WHERE f.id_user = %s
+    """, (session['user_id'],))
+    favourites = cursor.fetchall()
 
+    cursor.close()
+    db.close()
+
+    # Pass both user info and favourites to the template
+    return render_template('dashboard.html', user=user_info, favourites=favourites)
 
 @app.route('/browse')
 def browse_houses():
@@ -170,43 +265,64 @@ def request_rent():
     return render_template('RequestRent.html', properties=available_properties)
 
 
-
 @app.route('/add-property', methods=['GET', 'POST'])
 def add_property():
-    # Ensure the user is logged in
     if 'user_id' not in session:
         return redirect(url_for('login'))
         
     if request.method == 'POST':
-        # Retrieve form fields matching your database schema
         id_provider = session['user_id']
         name = request.form['name']
         city = request.form['city']
         neighbourhood = request.form['neighbourhood']
-        size = request.form['size']
-        pieces = request.form['pieces']
-        bathroom_count = request.form['bathroom_count']
-        bedroom_count = request.form['bedroom_count']
-        price = request.form['price']
+        size = float(request.form['size'])
+        pieces = int(request.form['pieces'])
+        bedroom_count = int(request.form['bedroom_count'])
+        bathroom_count = int(request.form['bathroom_count'])
         
-        db = get_db()
-        cursor = db.cursor()
+        action = request.form.get('action')
         
-        # Insert query into properties table
-        cursor.execute("""
-            INSERT INTO properties 
-            (ID_Provider, Name, City, Neighbourhood, Size, Pieces, BathroomCount, BedroomCount, Price) 
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-        """, (id_provider, name, city, neighbourhood, size, pieces, bathroom_count, bedroom_count, price))
+        # Run your machine learning model prediction function
+        predicted_price = predict(
+            size=size,
+            pieces=pieces,
+            bedrooms=bedroom_count,
+            bathrooms=bathroom_count,
+            neighborhood=neighbourhood,
+            city=city
+        )
         
-        db.commit()
-        cursor.close()
-        db.close()
+        # Calculate range (-350 and +350)
+        min_price = max(0, round(predicted_price - 350, 2))
+        max_price = round(predicted_price + 350, 2)
         
-        # Redirect back to the listings page
-        return redirect(url_for('browse_houses'))
-        
-    return render_template('AddProperty.html')
+        if action == 'publish':
+            # Retrieve the specific price chosen by the user within the range
+            final_price = float(request.form['price'])
+            
+            db = get_db()
+            cursor = db.cursor()
+            cursor.execute("""
+                INSERT INTO properties 
+                (ID_Provider, Name, City, Neighbourhood, Size, Pieces, BathroomCount, BedroomCount, Price) 
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """, (id_provider, name, city, neighbourhood, size, pieces, bathroom_count, bedroom_count, final_price))
+            
+            db.commit()
+            cursor.close()
+            db.close()
+            return redirect(url_for('browse_houses'))
+            
+        # Preview step: Pass min_price and max_price to template
+        return render_template('AddProperty.html', 
+                               name=name, city=city, neighbourhood=neighbourhood,
+                               size=size, pieces=pieces, bedroom_count=bedroom_count, 
+                               bathroom_count=bathroom_count,
+                               predicted_price=predicted_price,
+                               min_price=min_price, max_price=max_price, 
+                               show_preview=True)
+                               
+    return render_template('AddProperty.html', show_preview=False)
 
 
 
@@ -216,57 +332,69 @@ def add_property():
 
 
 #========================== MACHINE LEARNING ROUTES ==============================================#
-
-@app.route('/', methods=['GET', 'POST'])
-@app.route('/Predict', methods=['GET', 'POST'])
+@app.route("/Predict", methods=["GET", "POST"])
 def prediction_home():
-    # Protect this route so only logged-in users can access it
-    if 'mail' not in session:
-        return redirect(url_for('login'))
+  # Protect this route so only logged-in users can access it
+  if "mail" not in session:
+    return redirect(url_for("login"))
 
-    if request.method == 'POST':
-        neighborhood = request.form['neighborhood']
-        city = request.form['city'] 
-        base_size = float(request.form['size'])
-        pieces = int(request.form['pieces'])
-        bedrooms = int(request.form['bedrooms'])
-        bathrooms = int(request.form['bathrooms'])  
+  if request.method == "POST":
+    neighborhood = request.form["neighborhood"]
+    city = request.form["city"]
+    base_size = float(request.form["size"])
+    pieces = int(request.form["pieces"])
+    bedrooms = int(request.form["bedrooms"])
+    bathrooms = int(request.form["bathrooms"])
 
-        size_variations = [base_size - 10, base_size - 5, base_size, base_size + 5, base_size + 10]
-        results = []
+    size_variations = [
+        base_size - 10,
+        base_size - 5,
+        base_size,
+        base_size + 5,
+        base_size + 10,
+    ]
+    results = []
 
-        for sz in size_variations:
-            if sz <= 0:
-                continue
-                
-            pred_price = predict(sz, pieces, bedrooms, bathrooms, neighborhood, city)
-            price_per_m2 = round(pred_price / sz, 3)
-            
-            results.append({
-                'size': sz,
-                'is_base': (sz == base_size),
-                'predicted_price': pred_price,
-                'price_per_m2': price_per_m2
-            })
+    for sz in size_variations:
+      if sz <= 0:
+        continue
 
-        best_deal_size = min(results, key=lambda item: item['price_per_m2'])['size']
-        base_prediction = next(item for item in results if item['is_base'])
+      pred_price = predict(sz, pieces, bedrooms, bathrooms, neighborhood, city)
+      price_per_m2 = round(pred_price / sz, 3)
 
-        return render_template(
-            'Home.html',
-            x=base_prediction['predicted_price'],
-            p=base_prediction['price_per_m2'],
-            variations=results,
-            best_deal_size=best_deal_size,
-            neighborhood=neighborhood,
-            city=city,
-            size=base_size,
-            pieces=pieces,
-            bedrooms=bedrooms,
-            bathrooms=bathrooms
-        )
-    else:
-        return render_template('Home.html')
+      results.append({
+          "size": sz,
+          "is_base": (sz == base_size),
+          "predicted_price": pred_price,
+          "price_per_m2": price_per_m2,
+      })
+
+    best_deal_size = min(results, key=lambda item: item["price_per_m2"])["size"]
+    base_prediction = next(item for item in results if item["is_base"])
+
+    # --- GET EXPLANATION FOR THE BASE SIZE ---
+    explanation = explain_prediction(
+        base_size, pieces, bedrooms, bathrooms, neighborhood, city
+    )
+
+    return render_template(
+        "Home.html",
+        x=base_prediction["predicted_price"],
+        p=base_prediction["price_per_m2"],
+        variations=results,
+        best_deal_size=best_deal_size,
+        neighborhood=neighborhood,
+        city=city,
+        size=base_size,
+        pieces=pieces,
+        bedrooms=bedrooms,
+        bathrooms=bathrooms,
+        # Pass explanation details to your HTML template
+        explanation=explanation["breakdown"],
+        base_price=explanation["base_price"],
+    )
+  else:
+    return render_template("Home.html")
 
 
 @app.route('/Performance', methods=['GET', 'POST'])
@@ -294,6 +422,67 @@ def compare():
         selected_n1=selected_n1, 
         selected_n2=selected_n2
     )
+
+
+
+
+
+
+from flask import session, redirect, url_for, request, flash
+
+@app.route('/add_favorite', methods=['POST'])
+def add_favorite():
+    # Make sure the user is logged in
+    if 'user_id' not in session:
+        flash('Please log in to save favourites.', 'warning')
+        return redirect(url_for('login'))
+        
+    user_id = session['user_id']
+    property_id = request.form.get('property_id')
+    
+    if not property_id:
+        flash('Invalid property selection.', 'danger')
+        return redirect(url_for('browse_houses')) # Replace with your actual property listing route
+    
+    db = get_db()
+    cursor = db.cursor()
+    
+
+        # Using INSERT IGNORE (or INSERT ... ON DUPLICATE KEY UPDATE) 
+        # to prevent errors if the user clicks favorite multiple times on the same property
+    cursor.execute(
+            "INSERT IGNORE INTO favourites (id_user, id_property) VALUES (%s, %s)",
+            (user_id, property_id)
+        )
+    db.commit()
+    flash('Property added to your favourites!', 'success')
+
+    flash('Could not add to favourites. Please try again.', 'danger')
+  
+    cursor.close()
+        
+    return redirect(request.referrer or url_for('browse_houses'))
+
+
+
+
+
+@app.route("/dataset_visualizations", methods=["GET"])
+def dataset_visualizations():
+    # Call the function to generate the Base64 image string on-demand
+    chart_data = generate_real_estate_dashboard()
+
+    # Pass it to your HTML template
+    return render_template("visualizations.html", chart_data=chart_data)
+
+
+
+
+
+
+
+
+
 
 
 if __name__ == '__main__':

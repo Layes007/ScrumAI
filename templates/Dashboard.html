@@ -134,29 +134,12 @@
 
         .nav-link:hover { color: #ffffff; }
 
-        .btn-logout {
-            padding: 10px 20px;
-            background: rgba(239, 68, 68, 0.15);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            border-radius: 10px;
-            color: #f87171;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-            transition: all 0.2s ease;
-        }
-
-        .btn-logout:hover {
-            background: rgba(239, 68, 68, 0.25);
-            color: #ffffff;
-        }
-
         /* Container */
         .dashboard-container {
             position: relative;
             z-index: 1;
-            max-width: 600px;
-            margin: 60px auto;
+            max-width: 900px;
+            margin: 40px auto;
             padding: 0 20px;
         }
 
@@ -166,8 +149,8 @@
             border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 24px;
             padding: 38px 32px;
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6),
-                        0 0 50px rgba(168, 85, 247, 0.15);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 50px rgba(168, 85, 247, 0.15);
+            margin-bottom: 40px;
         }
 
         .profile-header {
@@ -253,6 +236,92 @@
         .toggle-btn:hover {
             color: #c084fc;
         }
+
+        /* Favourites Table Styling */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .section-header h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-header h3 i {
+            color: #f39c12;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .favourites-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .favourites-table th {
+            background: rgba(31, 41, 61, 0.8);
+            color: #c084fc;
+            padding: 14px 16px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.8px;
+        }
+
+        .favourites-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+            background: var(--input-bg);
+        }
+
+        .favourites-table tr:hover td {
+            background: rgba(31, 41, 61, 0.9);
+        }
+
+        .badge-price {
+            font-weight: 700;
+            color: #34d399;
+        }
+
+        .btn-action {
+            padding: 6px 12px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: opacity 0.2s;
+            display: inline-block;
+        }
+
+        .btn-action:hover {
+            opacity: 0.85;
+        }
+
+        .no-favourites {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+            font-style: italic;
+            background: var(--input-bg);
+            border-radius: 12px;
+        }
     </style>
 </head>
 <body>
@@ -264,7 +333,7 @@
     </div>
 
     <!-- Top Navigation Bar -->
-        <nav>
+    <nav>
         <a href="/welcome" class="brand-header">
             <div class="brand-logo-box">
                 <i class="fa-solid fa-house"></i>
@@ -276,24 +345,18 @@
         </a>
 
         <div class="nav-links">
-
-
             <a href="/add-property" class="nav-link"><i class="fa-solid fa-plus-circle"></i> Add Property</a>
-
             <a href="/browse" class="nav-link"><i class="fa-solid fa-magnifying-glass"></i> Browse Houses for Rent</a>
-
             <a href="/Predict" class="nav-link"><i class="fa-solid fa-wand-magic-sparkles"></i> Predict House Pricing</a>
-            
-            <a href="/dashboard" class="nav-link"><i class="fa-duotone fa-regular fa-user"></i> Personal Information</a>
-
-
+            <a href="/dashboard" class="nav-link" style="color: #ffffff;"><i class="fa-solid fa-user"></i> Personal Information</a>
         </div>
     </nav>
 
-    <!-- User Dashboard Card -->
+    <!-- User Dashboard Container -->
     <div class="dashboard-container">
+        
+        <!-- Profile Details Card -->
         <div class="profile-card">
-            
             <div class="profile-header">
                 <div class="profile-avatar">
                     <i class="fa-regular fa-user"></i>
@@ -342,12 +405,54 @@
                     </button>
                 </div>
             </div>
-
         </div>
+
+        <!-- Favourites Section Card -->
+        <div class="profile-card">
+            <div class="section-header">
+                <h3><i class="fa-solid fa-star"></i> My Favourite Properties</h3>
+            </div>
+
+            <div class="table-responsive">
+                {% if favourites %}
+                    <table class="favourites-table">
+                        <thead>
+                            <tr>
+                                <th>Property Name</th>
+                                <th>Location</th>
+                                <th>Specs</th>
+                                <th>Price</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fav in favourites %}
+                                <tr>
+                                    <td><strong>{{ fav.Name }}</strong><br><small style="color: var(--text-muted);">Provider: {{ fav.provider_name }}</small></td>
+                                    <td>{{ fav.Neighbourhood }}, {{ fav.City }}</td>
+                                    <td>{{ fav.BedroomCount }} Beds • {{ fav.BathroomCount }} Baths • {{ fav.Size }} m²</td>
+                                    <td><span class="badge-price">{{ "%.2f"|format(fav.Price) }} TND</span> / mo</td>
+                                    <td>
+                                        <a href="{{ url_for('request_rent') }}?property_id={{ fav.ID }}" class="btn-action">
+                                            <i class="fa-solid fa-paper-plane"></i> Request
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="no-favourites">
+                        <i class="fa-regular fa-star" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                        You haven't saved any favourite properties yet. Browse the rental listings and click the star icon to save them here!
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
     </div>
 
     <script>
-        // Store actual password safely in JS variable for client-side toggle
         const realPassword = "{{ user.password }}";
         let isRevealed = false;
 

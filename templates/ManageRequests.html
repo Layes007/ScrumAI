@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Rental Requests - DarnaAI</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #07090e;
+            --card-bg: rgba(17, 24, 39, 0.75);
+            --input-bg: rgba(31, 41, 61, 0.6);
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            --accent-purple: #a855f7;
+            --accent-blue: #6366f1;
+            --accent-gradient: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --success: #34d399;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        /* Ambient Purple Background Bubbles */
+        .bubble-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 18s ease-in-out infinite alternate;
+        }
+
+        .bubble-1 {
+            width: 450px;
+            height: 450px;
+            background: #a855f7;
+            top: -100px;
+            left: -100px;
+            animation-duration: 16s;
+        }
+
+        .bubble-2 {
+            width: 500px;
+            height: 500px;
+            background: #7c3aed;
+            bottom: -150px;
+            right: -100px;
+            animation-duration: 22s;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 60px) scale(1.1); }
+            100% { transform: translate(-40px, 90px) scale(0.95); }
+        }
+
+        /* Container */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1250px;
+            margin: 0 auto;
+        }
+
+        /* Header Navigation */
+        .top-nav {
+            margin-bottom: 24px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: #c084fc;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-title h1 {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .header-title h1 span {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title p {
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-size: 15px;
+        }
+
+        /* Table Card */
+        .card-table {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: rgba(31, 41, 61, 0.4);
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 18px 16px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Specific Cell Elements */
+        .badge-id {
+            background: rgba(168, 85, 247, 0.15);
+            color: #c084fc;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 12px;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            display: inline-block;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .user-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .property-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .property-title {
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .property-location {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .price-tag {
+            font-weight: 700;
+            color: var(--success);
+            font-size: 15px;
+        }
+
+        .date-range {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #e2e8f0;
+        }
+
+        .date-range i {
+            color: #a855f7;
+        }
+
+        /* Action Button */
+        .btn-delete {
+            background: rgba(52, 211, 153, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-delete:hover {
+            background: #34d399;
+            color: #07090e;
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 42px;
+            color: #a855f7;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 28px; }
+            .card-table { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Background -->
+    <div class="bubble-container">
+        <div class="bubble bubble-1"></div>
+        <div class="bubble bubble-2"></div>
+    </div>
+
+    <div class="container">
+        <!-- Top Navigation -->
+        <div class="top-nav">
+            <a href="{{ url_for('admin_dashboard') }}" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">
+                <h1>Manage <span>Requests</span></h1>
+                <p>Review and monitor client property rental requests in real time.</p>
+            </div>
+        </div>
+
+        <!-- Requests Table Card -->
+        <div class="card-table">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Req ID</th>
+                            <th>User Details</th>
+                            <th>Property Info</th>
+                            <th>Rental Price</th>
+                            <th>Lease Period</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if requests %}
+                            {% for req in requests %}
+                            <tr>
+                                <!-- Request ID -->
+                                <td>
+                                    <span class="badge-id">#{{ req.request_id }}</span>
+                                </td>
+
+                                <!-- User Details -->
+                                <td>
+                                    <div class="user-info">
+                                        <span class="user-name">{{ req.user_name }}</span>
+                                        <span class="user-meta">
+                                            <i class="fa-regular fa-envelope"></i> {{ req.user_email }}
+                                        </span>
+                                        {% if req.user_phone %}
+                                        <span class="user-meta">
+                                            <i class="fa-solid fa-phone"></i> {{ req.user_phone }}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+
+                                <!-- Property Details -->
+                                <td>
+                                    <div class="property-info">
+                                        <span class="property-title">{{ req.property_name }}</span>
+                                        <span class="property-location">
+                                            <i class="fa-solid fa-location-dot"></i> 
+                                            {{ req.property_city }}{% if req.property_neighbourhood %}, {{ req.property_neighbourhood }}{% endif %}
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <!-- Price -->
+                                <td>
+                                    <span class="price-tag">{{ req.property_price }} TND</span>
+                                </td>
+
+                                <!-- Dates -->
+                                <td>
+                                    <div class="date-range">
+                                        <i class="fa-regular fa-calendar-days"></i>
+                                        <span>{{ req.rent_start }} &rarr; {{ req.rent_end }}</span>
+                                    </div>
+                                </td>
+
+                                <!-- Action Button Form -->
+                                <td>
+                                    <form action="{{ url_for('delete_request') }}" method="POST" onsubmit="return confirm('Complete request, delete record, and make property Available again?');">
+                                        <input type="hidden" name="request_id" value="{{ req.request_id }}">
+                                        <input type="hidden" name="property_id" value="{{ req.property_id }}">
+                                        <button type="submit" class="btn-delete" title="Complete & Release">
+                                            <i class="fa-solid fa-check"></i> Complete & Release
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <i class="fa-solid fa-folder-open"></i>
+                                        <p>No rental requests found in the database.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

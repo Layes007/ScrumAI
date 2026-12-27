@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import Ridge  # Changed from LinearRegression to Ridge
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
@@ -23,14 +23,15 @@ num_features = ['size', 'pieces', 'bedrooms', 'bathrooms']
 preprocessor = ColumnTransformer(
     transformers=[
         ('num', 'passthrough', num_features),
-        ('cat', OneHotEncoder(handle_unknown='ignore'), cat_features)
+        # max_categories groups rare neighborhoods together to prevent overfitting
+        ('cat', OneHotEncoder(max_categories=50, handle_unknown='ignore'), cat_features)
     ]
 )
 
-# Pipeline combining preprocessing and Linear Regression
+# Pipeline combining preprocessing and Ridge Regression (alpha regularizes sparse weights)
 model = Pipeline(steps=[
     ('preprocessor', preprocessor),
-    ('regressor', LinearRegression())
+    ('regressor', Ridge(alpha=10.0))
 ])
 
 # 4. Fit Model
@@ -87,3 +88,68 @@ def predict(size, pieces, bedrooms, bathrooms, neighborhood, city):
     predicted_price = np.expm1(predicted_log_price)
 
     return round(float(predicted_price), 3)
+
+# 7. Explanation Function for UI Feature Contributions
+def explain_prediction(
+    size, pieces, bedrooms, bathrooms, neighborhood, city
+):
+  input_data = pd.DataFrame([{
+      "size": size,
+      "pieces": pieces,
+      "bedrooms": bedrooms,
+      "bathrooms": bathrooms,
+      "neighborhood": neighborhood,
+      "city": city,
+  }])
+
+  preprocessor = model.named_steps["preprocessor"]
+  regressor = model.named_steps["regressor"]
+
+  intercept = regressor.intercept_
+  coefficients = regressor.coef_
+
+  cat_encoder = preprocessor.named_transformers_["cat"]
+  encoded_cat_features = cat_encoder.get_feature_names_out(cat_features)
+  all_feature_names = num_features + list(encoded_cat_features)
+
+  transformed_input = preprocessor.transform(input_data)
+  if hasattr(transformed_input, "toarray"):
+    transformed_input = transformed_input.toarray()
+
+  breakdown = []
+  total_log_contribution = intercept
+
+  for name, coef, val in zip(
+      all_feature_names, coefficients, transformed_input[0]
+  ):
+    contribution = float(coef * val)
+    if abs(contribution) > 0.0001:  
+      total_log_contribution += contribution
+      breakdown.append({
+          "feature": str(name),
+          "value": float(val),
+          "contribution_log": float(contribution),
+          "abs_impact": abs(float(contribution)),
+      })
+
+  max_impact = (
+      max([x["abs_impact"] for x in breakdown]) if breakdown else 1.0
+  )
+
+  for item in breakdown:
+    item["percentage"] = round(
+        max(12, (item["abs_impact"] / max_impact) * 100), 1
+    )
+
+  breakdown = sorted(
+      breakdown, key=lambda x: abs(x["contribution_log"]), reverse=True
+  )
+
+  predicted_price = np.expm1(total_log_contribution)
+  base_price = np.expm1(intercept)
+
+  return {
+      "predicted_price": round(float(predicted_price), 3),
+      "base_price": round(float(base_price), 3),
+      "breakdown": breakdown,
+  }

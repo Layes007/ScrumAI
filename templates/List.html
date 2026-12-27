@@ -361,6 +361,48 @@
             color: var(--accent-purple);
             margin-bottom: 16px;
         }
+
+
+@keyframes starPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.35); color: #f39c12; }
+    100% { transform: scale(1); }
+}
+
+.favourite-form button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    outline: none;
+    transition: transform 0.2s ease;
+}
+
+.favourite-form button:active i {
+    animation: starPop 0.3s ease-in-out;
+}
+
+.favourite-form i {
+    font-size: 1.2rem;
+    transition: color 0.2s ease;
+}
+
+/* Filled Star (Favourite) */
+.fa-solid.fa-star {
+    color: #f39c12; /* Gold */
+}
+
+/* Outlined Star (Not Favourite) */
+.fa-regular.fa-star {
+    color: #b2bec3; /* Muted grey */
+}
+.fa-regular.fa-star:hover {
+    color: #f39c12;
+}
+
+
+
+
     </style>
 </head>
 <body>
@@ -400,74 +442,89 @@
     </nav>
 
     <!-- Main Container -->
-    <div class="container">
-        <div class="page-header">
-            <h1>Browse <span>Houses for Rent</span></h1>
-            <p>Explore all available rental listings with detailed specs and real-time market pricing.</p>
-        </div>
+<!-- Main Container -->
+<div class="container">
+    <div class="page-header">
+        <h1>Browse <span>Houses for Rent</span></h1>
+        <p>Explore all available rental listings with detailed specs and real-time market pricing.</p>
+    </div>
 
-     
-
-        <div class="properties-grid">
-            {% if properties %}
-                {% for prop in properties %}
-                    <div class="property-card">
-                        <div>
-                            <!-- Card Header Badge -->
-                            <div class="card-top">
-                                <span class="property-type-tag">
-                                    <i class="fa-solid fa-building"></i> {{ prop.Name }}
-                                </span>
+    <div class="properties-grid">
+        {% if properties %}
+            {% for prop in properties %}
+                <div class="property-card">
+                    <div>
+                        <!-- Card Header Badge -->
+                        <div class="card-top" style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="property-type-tag">
+                                <i class="fa-solid fa-building"></i> {{ prop.Name }}
+                            </span>
+                            
+                            <div style="display: flex; align-items: center; gap: 10px;">
                                 <span class="provider-badge">Provider : {{ prop.name }}</span>
-                            </div>
-
-                            <!-- Location Info -->
-                            <div class="property-location">
-                                <i class="fa-solid fa-location-dot"></i> {{ prop.Neighbourhood }}
-                            </div>
-                            <div class="property-subtext">{{ prop.City }}, Tunisia</div>
-
-                            <!-- Property Specs Grid -->
-                            <div class="property-features">
-                                <div class="feature-item">
-                                    <i class="fa-solid fa-ruler-combined"></i>
-                                    <span><strong>{{ prop.Size }}</strong> m²</span>
-                                </div>
-                                <div class="feature-item">
-                                    <i class="fa-solid fa-border-all"></i>
-                                    <span><strong>{{ prop.Pieces }}</strong> Rooms</span>
-                                </div>
-                                <div class="feature-item">
-                                    <i class="fa-solid fa-bed"></i>
-                                    <span><strong>{{ prop.BedroomCount }}</strong> Bedrooms</span>
-                                </div>
-                                <div class="feature-item">
-                                    <i class="fa-solid fa-bath"></i>
-                                    <span><strong>{{ prop.BathroomCount }}</strong> Baths</span>
-                                </div>
+                                
+                                <!-- Favourite Star Button Form -->
+                                <form action="{{ url_for('add_favorite') }}" method="POST" class="favourite-form" style="margin: 0;">
+                                    <input type="hidden" name="property_id" value="{{ prop.ID }}">
+                                    <button type="submit" title="{% if prop.is_favorite %}Remove from Favourites{% else %}Save to Favourites{% endif %}">
+                                        {% if prop.is_favorite %}
+                                            <i class="fa-solid fa-star"></i>
+                                        {% else %}
+                                            <i class="fa-regular fa-star"></i>
+                                        {% endif %}
+                                    </button>
+                                </form>
                             </div>
                         </div>
 
-                        <!-- Card Footer Price -->
-                        <div class="card-footer">
-                            <div class="price-box">
-                                <span class="price-label">Rent Price</span>
-                                <span class="price-value">{{ "%.2f"|format(prop.Price) }} <span>TND / mo</span></span>
+                        <!-- Location Info -->
+                        <div class="property-location">
+                            <i class="fa-solid fa-location-dot"></i> {{ prop.Neighbourhood }}
+                        </div>
+                        <div class="property-subtext">{{ prop.City }}, Tunisia</div>
+
+                        <!-- Property Specs Grid -->
+                        <div class="property-features">
+                            <div class="feature-item">
+                                <i class="fa-solid fa-ruler-combined"></i>
+                                <span><strong>{{ prop.Size }}</strong> m²</span>
                             </div>
-                           <a href="{{ url_for('request_rent') }}?property_id={{ prop.ID }}" class="btn-request"> <input type="button" class="btn-view" value="Send Request"> </a>
+                            <div class="feature-item">
+                                <i class="fa-solid fa-border-all"></i>
+                                <span><strong>{{ prop.Pieces }}</strong> Rooms</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fa-solid fa-bed"></i>
+                                <span><strong>{{ prop.BedroomCount }}</strong> Bedrooms</span>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fa-solid fa-bath"></i>
+                                <span><strong>{{ prop.BathroomCount }}</strong> Baths</span>
+                            </div>
                         </div>
                     </div>
-                {% endfor %}
-            {% else %}
-                <div class="no-properties">
-                    <i class="fa-solid fa-house-circle-xmark"></i>
-                    <h3>No rental properties found</h3>
-                    <p>Check back later or try adjusting your search parameters.</p>
+
+                    <!-- Card Footer Price -->
+                    <div class="card-footer">
+                        <div class="price-box">
+                            <span class="price-label">Rent Price</span>
+                            <span class="price-value">{{ "%.2f"|format(prop.Price) }} <span>TND / mo</span></span>
+                        </div>
+                        <a href="{{ url_for('request_rent') }}?property_id={{ prop.ID }}" class="btn-request">
+                            <input type="button" class="btn-view" value="Send Request">
+                        </a>
+                    </div>
                 </div>
-            {% endif %}
-            </form>
-        </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-properties">
+                <i class="fa-solid fa-house-circle-xmark"></i>
+                <h3>No rental properties found</h3>
+                <p>Check back later or try adjusting your search parameters.</p>
+            </div>
+        {% endif %}
     </div>
+</div>
 
 </body>
 </html>

@@ -1,1 +1,456 @@
-ADMINS
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DarnaAI - Admin Control Center</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #07090e;
+            --card-bg: rgba(17, 24, 39, 0.75);
+            --card-hover-bg: rgba(26, 36, 56, 0.85);
+            --text-main: #ffffff;
+            --text-muted: #9ca3af;
+            --accent-purple: #a855f7;
+            --accent-blue: #6366f1;
+            --accent-gradient: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-highlight: rgba(168, 85, 247, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Background Bubbles (Purples & Indigo) */
+        .bubble-container {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 18s ease-in-out infinite alternate;
+        }
+
+        .bubble-1 {
+            width: 450px;
+            height: 450px;
+            background: #a855f7;
+            top: -100px;
+            left: -100px;
+            animation-duration: 16s;
+        }
+
+        .bubble-2 {
+            width: 500px;
+            height: 500px;
+            background: #7c3aed;
+            bottom: -150px;
+            right: -100px;
+            animation-duration: 22s;
+            animation-delay: -5s;
+        }
+
+        .bubble-3 {
+            width: 350px;
+            height: 350px;
+            background: #6366f1;
+            top: 40%;
+            left: 70%;
+            animation-duration: 19s;
+            animation-delay: -8s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 60px) scale(1.1); }
+            100% { transform: translate(-40px, 90px) scale(0.95); }
+        }
+
+        /* Header / Logo Only */
+        header {
+            position: relative;
+            z-index: 10;
+            padding: 32px 24px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            text-decoration: none;
+        }
+
+        .brand-logo-box {
+            width: 52px;
+            height: 52px;
+            background: #101423;
+            border-radius: 14px;
+            border: 2px solid #8b5cf6;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #c084fc;
+            font-size: 24px;
+        }
+
+        .brand-text-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-title {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1;
+            color: #ffffff;
+        }
+
+        .brand-title span {
+            color: #6366f1;
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            color: #6366f1;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* Main Content Container (Centered) */
+        main {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        /* Hero / Title */
+        .dashboard-hero {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 30px;
+            color: #c084fc;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .dashboard-hero h1 {
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .dashboard-hero h1 span {
+            background: linear-gradient(135deg, #c084fc 0%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .dashboard-hero p {
+            font-size: 16px;
+            color: var(--text-muted);
+            max-width: 520px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* Responsive Grid for 3 Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 28px;
+            width: 100%;
+        }
+
+        .admin-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 36px 32px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+
+        .admin-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--accent-gradient);
+            opacity: 0.5;
+            transition: opacity 0.3s ease;
+        }
+
+        .admin-card:hover {
+            border-color: var(--border-highlight);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 35px rgba(168, 85, 247, 0.25);
+            background: var(--card-hover-bg);
+        }
+
+        .admin-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-icon-container {
+            width: 60px;
+            height: 60px;
+            background: rgba(168, 85, 247, 0.12);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #c084fc;
+            font-size: 26px;
+            margin-bottom: 24px;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .admin-card:hover .card-icon-container {
+            background: var(--accent-gradient);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 0 25px rgba(168, 85, 247, 0.5);
+        }
+
+        .card-content h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 12px;
+            letter-spacing: -0.3px;
+        }
+
+        .card-content p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            color: #c084fc;
+            font-weight: 600;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .card-footer .arrow-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .admin-card:hover .card-footer {
+            color: #ffffff;
+        }
+
+        .admin-card:hover .card-footer .arrow-icon {
+            background: rgba(168, 85, 247, 0.3);
+            transform: translateX(4px);
+            color: #ffffff;
+        }
+
+        footer {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 24px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-hero h1 {
+                font-size: 32px;
+            }
+
+            .admin-card {
+                padding: 28px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Purple Background Bubbles -->
+    <div class="bubble-container">
+        <div class="bubble bubble-1"></div>
+        <div class="bubble bubble-2"></div>
+        <div class="bubble bubble-3"></div>
+    </div>
+
+    <!-- Header / Logo Only -->
+    <header>
+        <div class="brand-header">
+            <div class="brand-logo-box">
+                <i class="fa-solid fa-house"></i>
+            </div>
+            <div class="brand-text-container">
+                <div class="brand-title">Darna<span>AI</span></div>
+                <div class="brand-subtitle">Real Estate Intelligence</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main>
+        <!-- Hero Title -->
+        <div class="dashboard-hero">
+            <div class="hero-badge">
+                <i class="fa-solid fa-shield-halved"></i> Management Console
+            </div>
+            <h1>Admin <span>Control Center</span></h1>
+            <p>Select a module below to inspect real-time metrics, analyze data distributions, or review pending system requests.</p>
+        </div>
+
+        <!-- 3 Core Navigation Cards -->
+        <div class="cards-grid">
+
+            <!-- Card 1: Model Metrics -->
+            <a href="{{ url_for('metrics_dashboard') }}" class="admin-card">
+                <div>
+                    <div class="card-icon-container">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <div class="card-content">
+                        <h2>Model Performance & Metrics</h2>
+                        <p>Monitor ML accuracy, training metrics, regression loss, and feature importances.</p>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span>View Model Metrics</span>
+                    <div class="arrow-icon">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Card 2: Dataset Visualizations -->
+            <a href="{{ url_for('dataset_visualizations') }}" class="admin-card">
+                <div>
+                    <div class="card-icon-container">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <div class="card-content">
+                        <h2>Data Analytics & Visualizations</h2>
+                        <p>Explore real estate price distributions, size scatter plots, heatmaps, and neighborhood trends.</p>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span>View Data Analytics</span>
+                    <div class="arrow-icon">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Card 3: User & Property Requests -->
+            <a href="{{ url_for('manage_requests') }}" class="admin-card">
+                <div>
+                    <div class="card-icon-container">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <div class="card-content">
+                        <h2>User & Property Requests</h2>
+                        <p>Review pending rental submissions, client valuation requests, and user approvals.</p>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span>Manage Requests</span>
+                    <div class="arrow-icon">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+            </a>
+
+        </div>
+    </main>
+
+</body>
+</html>

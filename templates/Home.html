@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Google Fonts (Inter) -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   
   <style>
     :root {
@@ -537,56 +539,58 @@
           </div>
         </div>
       </div>
-
-      {% if variations %}
-      <!-- Size & Value Sensitivity Table -->
-      <div class="deal-section">
-        <div class="deal-title">Size Sensitivity & Deal Optimization</div>
-        <div class="deal-subtitle">Comparing price variations for small size adjustments (±5 m² / ±10 m²):</div>
-
-        <div class="deal-table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Size</th>
-                <th>Predicted Price</th>
-                <th>Rate (TND/m²)</th>
-                <th>Value Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for item in variations %}
-              <tr class="{% if item.is_base %}row-base{% endif %}">
-                <td>
-                  <strong>{{ item.size }} m²</strong>
-                  {% if item.is_base %}<span class="tag-user">(Your Entry)</span>{% endif %}
-                </td>
-                <td>{{ item.predicted_price }} TND</td>
-                <td><strong>{{ item.price_per_m2 }} TND/m²</strong></td>
-                <td>
-                  {% if item.size == best_deal_size %}
-                    <span class="badge-deal">BEST TND/m² DEAL</span>
-                  {% else %}
-                    <span style="color: var(--text-muted);">Standard</span>
-                  {% endif %}
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      {% endif %}
-
-      <div class="card-footer">
-        <form action="/Performance" method="GET">
-          <button type="submit" class="btn-secondary"><i class="fa-solid fa-gauge-high"></i> View Model Performance</button>
-        </form>
       </div>
 
+
+{% if explanation %}
+  <div style="margin-top: 2rem; background: rgba(17, 24, 39, 0.75); backdrop-filter: blur(16px); border-radius: 20px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.08); padding: 28px;">
+    
+    <!-- Card Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 16px; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <h3 style="font-size: 20px; font-weight: 700; color: #ffffff; margin: 0; letter-spacing: -0.5px;">Feature Importance Breakdown</h3>
+        <p style="font-size: 13px; color: #9ca3af; margin: 4px 0 0 0;">Higher filled bars indicate stronger influence on the predicted rent price</p>
+      </div>
+     
     </div>
-  </div>
 
+    <!-- Progress / Loading Bars Container -->
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      {% for item in explanation %}
+        {% set is_positive = item.contribution_log >= 0 %}
+        <div>
+          <!-- Label Row -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span style="font-size: 14px; font-weight: 600; color: #f3f4f6;">
+              {% if item.feature.startswith('neighborhood_') %}
+                Neighborhood: {{ item.feature | replace('neighborhood_', '') }}
+              {% elif item.feature.startswith('city_') %}
+                City: {{ item.feature | replace('city_', '') }}
+              {% else %}
+                {{ item.feature | title }}
+              {% endif %}
+              <span style="font-weight: 400; color: #9ca3af; font-size: 12px; margin-left: 6px;">(Value: {{ item.value }})</span>
+            </span>
+            
+            <span style="font-size: 13px; font-weight: 700; color: {{ '#34d399' if is_positive else '#f87171' }};">
+              {{ '+' if is_positive else '' }}{{ "%.3f"|format(item.contribution_log) }} {{ 'increase' if is_positive else 'decrease' }}
+            </span>
+          </div>
+
+          <!-- Progress / Loading Bar Track -->
+          <div style="width: 100%; height: 10px; background-color: rgba(31, 41, 61, 0.8); border-radius: 9999px; overflow: hidden; display: flex; border: 1px solid rgba(255, 255, 255, 0.04);">
+            <!-- Filled Progress Bar -->
+            <div style="width: {{ item.percentage }}%; height: 100%; border-radius: 9999px; background: {{ 'linear-gradient(90deg, #34d399, #059669)' if is_positive else 'linear-gradient(90deg, #f87171, #dc2626)' }}; transition: width 0.6s ease-in-out;"></div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+  </div>
+{% endif %}
+
+
+  
   <script>
     const neighborhoodData = {
       "Tunis": [

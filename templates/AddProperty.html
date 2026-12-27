@@ -290,96 +290,208 @@
     </nav>
 
     <!-- Form Container Card -->
-    <div class="form-container">
-        <div class="card">
-            <div class="card-header">
-                <h2>Add New <span>Property Listing</span></h2>
-                <p>Fill in the details below to list your property for rent.</p>
-            </div>
+<div class="form-container">
+    <div class="card">
+        <div class="card-header">
+            <h2>Add New <span>Property Listing</span></h2>
+            <p>Fill in the details, calculate your AI rent range, and choose your final price.</p>
+        </div>
 
-            <form method="POST">
-                <div class="form-grid">
-                    
-                    <!-- Property Name / Type -->
-                    <div class="form-group full-width">
-                        <label for="name">Property Name / Type</label>
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-building"></i>
-                            <input type="text" id="name" name="name" placeholder="Property Name" required>
-                        </div>
+        <form method="POST">
+            <div class="form-grid">
+                
+                <!-- Property Name / Type -->
+                <div class="form-group full-width">
+                    <label for="name">Property Name / Type</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-building"></i>
+                        <input type="text" id="name" name="name" value="{{ name if name else '' }}" placeholder="Property Name" required>
                     </div>
-
-                    <!-- City -->
-                    <div class="form-group">
-                        <label for="city">City</label>
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-city"></i>
-                            <input type="text" id="city" name="city" placeholder="City" required>
-                        </div>
-                    </div>
-
-                    <!-- Neighbourhood -->
-                    <div class="form-group">
-                        <label for="neighbourhood">Neighbourhood</label>
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-location-dot"></i>
-                            <input type="text" id="neighbourhood" name="neighbourhood" placeholder="Neighbourhood">
-                        </div>
-                    </div>
-
-                    <!-- Size (m²) -->
-                    <div class="form-group">
-                        <label for="size">Size (m²)</label>
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-ruler-combined"></i>
-                            <input type="number" step="0.01" id="size" name="size" placeholder="Size (m²)">
-                        </div>
-                    </div>
-
-
-                    <div class="form-group">
-                        <label for="pieces">Total Pieces (Rooms)</label>
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-border-all"></i>
-                            <input type="number" id="pieces" name="pieces" placeholder="Total Pieces (Rooms)">
-                        </div>
-                    </div>
-
-                    <!-- Bedroom Count -->
-                    <div class="form-group">
-                        <label for="bedroom_count">Bedrooms</label>
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-bed"></i>
-                            <input type="number" id="bedroom_count" name="bedroom_count" placeholder="Bedrooms">
-                        </div>
-                    </div>
-
-                    <!-- Bathroom Count -->
-                    <div class="form-group">
-                        <label for="bathroom_count">Bathrooms</label>
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-bath"></i>
-                            <input type="number" id="bathroom_count" name="bathroom_count" placeholder="Bathrooms">
-                        </div>
-                    </div>
-
-                    <!-- Price (TND / mo) -->
-                    <div class="form-group full-width">
-                        <label for="price">Rent Price (TND / month)</label>
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-money-bill-wave"></i>
-                            <input type="number" step="0.01" id="price" name="price" placeholder="Rent Price (TND / month)" required>
-                        </div>
-                    </div>
-
                 </div>
 
-                <button type="submit" class="btn-submit">
-                    <i class="fa-solid fa-circle-plus"></i> Publish Listing
-                </button>
-            </form>
-        </div>
+                <!-- City -->
+                <!-- City Select -->
+<div class="form-group">
+    <label for="city">City</label>
+    <div class="input-wrapper">
+        <i class="fa-solid fa-city"></i>
+        <select id="city" name="city" required>
+            <option value="" disabled selected>Select City</option>
+            <!-- Populated via JavaScript -->
+        </select>
     </div>
+</div>
+
+<!-- Neighbourhood Select -->
+<div class="form-group">
+    <label for="neighbourhood">Neighbourhood</label>
+    <div class="input-wrapper">
+        <i class="fa-solid fa-location-dot"></i>
+        <select id="neighbourhood" name="neighbourhood" required>
+            <option value="" disabled selected>Select City First</option>
+            <!-- Populated dynamically based on selected city -->
+        </select>
+    </div>
+</div>
+
+                <!-- Size (m²) -->
+                <div class="form-group">
+                    <label for="size">Size (m²)</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-ruler-combined"></i>
+                        <input type="number" step="0.01" id="size" name="size" value="{{ size if size else '' }}" placeholder="Size (m²)" required>
+                    </div>
+                </div>
+
+                <!-- Total Pieces -->
+                <div class="form-group">
+                    <label for="pieces">Total Pieces (Rooms)</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-border-all"></i>
+                        <input type="number" id="pieces" name="pieces" value="{{ pieces if pieces else '' }}" placeholder="Total Pieces (Rooms)" required>
+                    </div>
+                </div>
+
+                <!-- Bedrooms -->
+                <div class="form-group">
+                    <label for="bedroom_count">Bedrooms</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-bed"></i>
+                        <input type="number" id="bedroom_count" name="bedroom_count" value="{{ bedroom_count if bedroom_count else '' }}" placeholder="Bedrooms" required>
+                    </div>
+                </div>
+
+                <!-- Bathrooms -->
+                <div class="form-group">
+                    <label for="bathroom_count">Bathrooms</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-bath"></i>
+                        <input type="number" id="bathroom_count" name="bathroom_count" value="{{ bathroom_count if bathroom_count else '' }}" placeholder="Bathrooms" required>
+                    </div>
+                </div>
+
+                <!-- Price Field: Appears as a controllable range input once calculated -->
+                <div class="form-group full-width">
+                    <label for="price">
+                        Rent Price (TND / month) 
+                        {% if show_preview %}
+                        <span style="color: #27ae60; font-size: 0.9em;">(Allowed Range: {{ min_price }} – {{ max_price }} TND)</span>
+                        {% endif %}
+                    </label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-money-bill-wave"></i>
+                        <input type="number" step="0.01" id="price" name="price" 
+                               value="{{ predicted_price if show_preview else '' }}" 
+                               {% if show_preview %}min="{{ min_price }}" max="{{ max_price }}"{% endif %}
+                               placeholder="Calculate range first..." 
+                               {% if not show_preview %}readonly{% else %}required{% endif %}>
+                    </div>
+                    {% if show_preview %}
+                    <small style="color: #64748b; display: block; margin-top: 4px;">
+                        <i class="fa-solid fa-wand-magic-sparkles" style="color: #e67e22;"></i> 
+                        You can adjust this value anywhere between {{ min_price }} TND and {{ max_price }} TND before publishing.
+                    </small>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- Toggle Buttons -->
+            {% if not show_preview %}
+                <button type="submit" name="action" value="calculate" class="btn-submit" style="background-color: #34495e;">
+                    <i class="fa-solid fa-calculator"></i> Calculate Estimated Range
+                </button>
+            {% else %}
+                <button type="submit" name="action" value="publish" class="btn-submit">
+                    <i class="fa-solid fa-circle-plus"></i> Confirm & Publish Listing
+                </button>
+            {% endif %}
+        </form>
+    </div>
+</div>
 
 </body>
 </html>
+
+
+
+
+
+
+<script>
+
+const neighborhoodData = {
+  "Tunis": [
+    "Les Berges Du Lac 1", "Les Berges Du Lac 2", "El Aouina", "El Manar 1",
+    "El Manar 2", "El Manar 3", "Mutuelle Ville", "Centre Urbain Nord",
+    "El Menzah 1", "El Menzah 4", "El Menzah 5", "El Menzah 6",
+    "El Menzah 7", "El Menzah 8", "El Menzah 9", "La Fayette",
+    "Montplaisir", "Cité El Khadra", "Tunis Ville", "El Omrane",
+    "El Omrane Supérieur", "Sidi Hassine", "El Ouardia", "Medina"
+  ],
+  "Hammamet": [
+    "Hammamet", "Hammamet Nord", "Hammamet Sud", "Yasmine Hammamet", "Corniche"
+  ],
+  "Ariana": [
+    "Ariana Centre", "Ariana Essoghra", "Cité Ennasr 1", "Cité Ennasr 2",
+    "Cité el Ghazela", "Technopole El Ghazela", "Riadh al Andalous",
+    "Les Jardins d'El Menzah 1", "Les Jardins d'El Menzah 2"
+  ],
+  "Sousse": [
+    "Sahloul", "Khezama Est", "Khezama Ouest", "Bouhssina", "Riadh"
+  ],
+  "Raoued": [
+    "Raoued Centre", "Borj Touil"
+  ],
+  "Le Bardo": [
+    "Le Bardo"
+  ],
+  "Ben Arous": [
+    "Ben Arous"
+  ]
+};
+
+const citySelect = document.getElementById('city');
+const neighbourhoodSelect = document.getElementById('neighbourhood');
+
+// 1. Populate the City dropdown on page load
+for (let city in neighborhoodData) {
+    let option = document.createElement('option');
+    option.value = city;
+    option.textContent = city;
+    // Keep previously selected value if re-rendering via Flask preview
+    if (city === "{{ city if city else '' }}") {
+        option.selected = true;
+    }
+    citySelect.appendChild(option);
+}
+
+// Function to update neighbourhoods based on selected city
+function updateNeighbourhoods(selectedCity, preselectedNeighbourhood = "") {
+    neighbourhoodSelect.innerHTML = '<option value="" disabled selected>Select Neighbourhood</option>';
+    
+    if (neighborhoodData[selectedCity]) {
+        neighborhoodData[selectedCity].forEach(function(neighbourhood) {
+            let option = document.createElement('option');
+            option.value = neighbourhood;
+            option.textContent = neighbourhood;
+            if (neighbourhood === preselectedNeighbourhood) {
+                option.selected = true;
+            }
+            neighbourhoodSelect.appendChild(option);
+        });
+    }
+}
+
+// If a city is already chosen (e.g., after a preview POST), populate its neighborhoods immediately
+if (citySelect.value) {
+    updateNeighbourhoods(citySelect.value, "{{ neighbourhood if neighbourhood else '' }}");
+}
+
+// 2. Listen for changes on the City dropdown
+citySelect.addEventListener('change', function() {
+    updateNeighbourhoods(this.value);
+});
+
+
+</script>
